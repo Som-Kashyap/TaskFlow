@@ -3,11 +3,20 @@ const addButtons = document.querySelectorAll(".add-task");
 
 
 let boardData = {
-    todo: [],
-    progress: [],
-    done: []
+    boards: [
+        {
+            id: 1,
+            title: "My Board",
+            lists: {
+                todo: [],
+                progress: [],
+                done: []
+            }
+        }
+    ]
 };
 
+let activeBoardId = 1;
 let draggedTask = null;
 
 addButtons.forEach(button => {
@@ -18,16 +27,16 @@ addButtons.forEach(button => {
     });
 });
 
-
-
 function createTask(listId) {
     const title = prompt("Enter task title:");
 
-    if (!title || !title.trim()) {
-        return;
-    }
+    if (!title || !title.trim()) return;
 
-    boardData[listId].push({
+    const board = boardData.boards.find(
+        board => board.id === activeBoardId
+    );
+
+    board.lists[listId].push({
         id: Date.now(),
         title: title.trim()
     });
@@ -36,18 +45,17 @@ function createTask(listId) {
     renderTasks();
 }
 
-
-
-function createTaskElement(taskData, container, listId) {
+function createTaskElement(taskData, container, listId, boardId) {
     const task = document.createElement("div");
     task.classList.add("task-card");
 
     task.draggable = true;
 
-   task.addEventListener("dragstart", () => {
+ task.addEventListener("dragstart", () => {
     draggedTask = {
         id: taskData.id,
-        sourceList: listId
+        sourceList: listId,
+        boardId: boardId
     };
 });
 
@@ -71,22 +79,23 @@ function createTaskElement(taskData, container, listId) {
     });
 
     deleteButton.addEventListener("click", () => {
-        if (confirm("Delete this task?")) {
-            boardData[listId] = boardData[listId].filter(
-                item => item.id !== taskData.id
-            );
+    if (!confirm("Delete this task?")) return;
 
-            saveTasks();
-            renderTasks();
-        }
-    });
+    const board = boardData.boards.find(
+        board => board.id === boardId
+    );
+
+    board.lists[listId] = board.lists[listId].filter(
+        item => item.id !== taskData.id
+    );
+
+    saveTasks();
+    renderTasks();
+});
 
     task.append(title, editButton, deleteButton);
     container.appendChild(task);
 }
-
-
-
 
 function saveTasks() {
     localStorage.setItem("boardData", JSON.stringify(boardData));
@@ -95,50 +104,64 @@ function saveTasks() {
 function loadTasks() {
     const savedData = localStorage.getItem("boardData");
 
-    if (savedData) {
-        boardData = JSON.parse(savedData);
+    if (!savedData) return;
+
+    const parsedData = JSON.parse(savedData);
+
+    if (parsedData.boards && Array.isArray(parsedData.boards)) {
+        boardData = parsedData;
     }
 }
 
 
+
 function renderTasks() {
+    const board = boardData.boards.find(
+        board => board.id === activeBoardId
+    );
+
     document.querySelectorAll(".task-list").forEach(list => {
         const listId = list.id;
         const container = list.querySelector(".task-container");
 
-        container.addEventListener("dragover", event => {
-    event.preventDefault();
-});
-
-container.addEventListener("drop", () => {
-    if (!draggedTask) return;
-
-    const task = boardData[draggedTask.sourceList].find(
-        item => item.id === draggedTask.id
-    );
-
-    if (!task) return;
-
-    boardData[draggedTask.sourceList] =
-        boardData[draggedTask.sourceList].filter(
-            item => item.id !== draggedTask.id
-        );
-
-    boardData[listId].push(task);
-
-    draggedTask = null;
-
-    saveTasks();
-    renderTasks();
-});
-
         container.innerHTML = "";
 
-        boardData[listId].forEach(taskData => {
-            createTaskElement(taskData, container, listId);
+        container.addEventListener("dragover", event => {
+            event.preventDefault();
+        });
+
+        container.addEventListener("drop", () => {
+            if (!draggedTask) return;
+
+            const board = boardData.boards.find(
+                board => board.id === draggedTask.boardId
+            );
+
+            const task = board.lists[draggedTask.sourceList].find(
+                item => item.id === draggedTask.id
+            );
+
+            if (!task) return;
+
+            board.lists[draggedTask.sourceList] =
+                board.lists[draggedTask.sourceList].filter(
+                    item => item.id !== draggedTask.id
+                );
+
+            board.lists[listId].push(task);
+
+            draggedTask = null;
+
+            saveTasks();
+            renderTasks();
+        });
+
+        board.lists[listId].forEach(taskData => {
+            createTaskElement(taskData, container, listId, board.id);
         });
     });
 }
+
 
 loadTasks();
 renderTasks();
