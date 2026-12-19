@@ -1,5 +1,5 @@
-
 <!DOCTYPE html>
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,31 +7,45 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
     <header class="navbar">
-        <h1>TaskFlow</h1>
-        <select id="board-selector"></select>
-<button id="add-board">+ Add Board</button>
-        <button id="add-board">+ Add Board</button>
+        <div class="brand">
+            <span class="brand-mark">✓</span>
+            <h1>TaskFlow</h1>
+        </div>
+        <div class="board-controls">
+            <label for="board-selector">Board</label>
+            <select id="board-selector" aria-label="Choose board"></select>
+            <button id="add-board" class="button button-primary" type="button">+ Add Board</button>
+        </div>
     </header>
 
-    <main class="board">
-        <section class="task-list" id="todo">
-            <h2>To Do</h2>
-            <div class="task-container"></div>
-            <button class="add-task">+ Add Task</button>
-        </section>
+    <main>
+        <div class="page-heading">
+            <div>
+                <p class="eyebrow">YOUR WORKSPACE</p>
+                <h2 id="current-board-title">My Board</h2>
+                <p class="subtitle">Organize your work, one task at a time.</p>
+            </div>
+        </div>
 
-        <section class="task-list" id="progress">
-            <h2>In Progress</h2>
-            <div class="task-container"></div>
-            <button class="add-task">+ Add Task</button>
-        </section>
+        <section class="board" aria-label="Task board">
+            <section class="task-list" id="todo">
+                <div class="list-heading"><h3>To Do</h3><span class="list-dot dot-todo"></span></div>
+                <div class="task-container" aria-label="To Do tasks"></div>
+                <button class="add-task button button-secondary" type="button">+ Add Task</button>
+            </section>
 
-        <section class="task-list" id="done">
-            <h2>Completed</h2>
-            <div class="task-container"></div>
-            <button class="add-task">+ Add Task</button>
+            <section class="task-list" id="progress">
+                <div class="list-heading"><h3>In Progress</h3><span class="list-dot dot-progress"></span></div>
+                <div class="task-container" aria-label="In Progress tasks"></div>
+                <button class="add-task button button-secondary" type="button">+ Add Task</button>
+            </section>
+
+            <section class="task-list" id="done">
+                <div class="list-heading"><h3>Completed</h3><span class="list-dot dot-done"></span></div>
+                <div class="task-container" aria-label="Completed tasks"></div>
+                <button class="add-task button button-secondary" type="button">+ Add Task</button>
+            </section>
         </section>
     </main>
 
