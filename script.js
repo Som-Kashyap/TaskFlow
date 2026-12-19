@@ -11,18 +11,13 @@ addButtons.forEach(button => {
 });
 
 
-function createTask(container) {
-    const title = prompt("Enter task title:");
 
-    if (!title || title.trim() === "") {
-        return;
-    }
-
+function createTaskElement(taskData, container, listId) {
     const task = document.createElement("div");
     task.classList.add("task-card");
 
-    const taskTitle = document.createElement("p");
-    taskTitle.textContent = title;
+    const title = document.createElement("p");
+    title.textContent = taskData.title;
 
     const editButton = document.createElement("button");
     editButton.textContent = "Edit";
@@ -31,22 +26,30 @@ function createTask(container) {
     deleteButton.textContent = "Delete";
 
     editButton.addEventListener("click", () => {
-        const newTitle = prompt("Edit task:", taskTitle.textContent);
+        const newTitle = prompt("Edit task:", taskData.title);
 
-        if (newTitle && newTitle.trim() !== "") {
-            taskTitle.textContent = newTitle;
+        if (newTitle && newTitle.trim()) {
+            taskData.title = newTitle.trim();
+            saveTasks();
+            renderTasks();
         }
     });
 
     deleteButton.addEventListener("click", () => {
         if (confirm("Delete this task?")) {
-            task.remove();
+            boardData[listId] = boardData[listId].filter(
+                item => item.id !== taskData.id
+            );
+
+            saveTasks();
+            renderTasks();
         }
     });
 
-    task.append(taskTitle, editButton, deleteButton);
+    task.append(title, editButton, deleteButton);
     container.appendChild(task);
 }
+
 
 
 let boardData = {
@@ -65,4 +68,18 @@ function loadTasks() {
     if (savedData) {
         boardData = JSON.parse(savedData);
     }
+}
+
+
+function renderTasks() {
+    document.querySelectorAll(".task-list").forEach(list => {
+        const listId = list.id;
+        const container = list.querySelector(".task-container");
+
+        container.innerHTML = "";
+
+        boardData[listId].forEach(taskData => {
+            createTaskElement(taskData, container, listId);
+        });
+    });
 }
