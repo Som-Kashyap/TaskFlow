@@ -1,0 +1,16 @@
+.board{
+
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.task-container{
+
+    border: 2px solid black;
+    min-width: 300px;
+    min-height: 300px;
+    overflow-y: auto;
+   
+}
