@@ -47,3 +47,22 @@ function createTask(container) {
     task.append(taskTitle, editButton, deleteButton);
     container.appendChild(task);
 }
+
+
+let boardData = {
+    todo: [],
+    progress: [],
+    done: []
+};
+
+function saveTasks() {
+    localStorage.setItem("boardData", JSON.stringify(boardData));
+}
+
+function loadTasks() {
+    const savedData = localStorage.getItem("boardData");
+
+    if (savedData) {
+        boardData = JSON.parse(savedData);
+    }
+}
