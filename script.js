@@ -19,6 +19,39 @@ let boardData = {
 let activeBoardId = 1;
 let draggedTask = null;
 
+const boardSelector = document.querySelector("#board-selector");
+const addBoardButton = document.querySelector("#add-board");
+
+function createBoard() {
+    const title = prompt("Enter board name:");
+
+    if (!title || !title.trim()) return;
+
+    const newBoard = {
+        id: Date.now(),
+        title: title.trim(),
+        lists: {
+            todo: [],
+            progress: [],
+            done: []
+        }
+    };
+
+    boardData.boards.push(newBoard);
+
+    activeBoardId = newBoard.id;
+
+    saveTasks();
+    renderTasks();
+}
+
+addBoardButton.addEventListener("click", createBoard);
+
+boardSelector.addEventListener("change", () => {
+    activeBoardId = Number(boardSelector.value);
+    renderTasks();
+});
+
 addButtons.forEach(button => {
     button.addEventListener("click", () => {
         const listId = button.closest(".task-list").id;
@@ -40,6 +73,12 @@ function createTask(listId) {
         id: Date.now(),
         title: title.trim()
     });
+
+    console.log(boardData);
+console.log(activeBoardId);
+console.log(boardData.boards.find(
+    board => board.id === activeBoardId
+));
 
     saveTasks();
     renderTasks();
@@ -120,18 +159,43 @@ function renderTasks() {
         board => board.id === activeBoardId
     );
 
+    boardSelector.innerHTML = "";
+
+    boardData.boards.forEach(boardItem => {
+        const option = document.createElement("option");
+
+        option.value = boardItem.id;
+        option.textContent = boardItem.title;
+
+        boardSelector.appendChild(option);
+    });
+
+    boardSelector.value = activeBoardId;
+
     document.querySelectorAll(".task-list").forEach(list => {
         const listId = list.id;
         const container = list.querySelector(".task-container");
 
         container.innerHTML = "";
 
+        board.lists[listId].forEach(taskData => {
+            createTaskElement(taskData, container, listId, board.id);
+        });
+    });
+}
+
+function setupDropZones() {
+    document.querySelectorAll(".task-container").forEach(container => {
         container.addEventListener("dragover", event => {
             event.preventDefault();
         });
 
         container.addEventListener("drop", () => {
             if (!draggedTask) return;
+
+            if (draggedTask.boardId !== activeBoardId) return;
+
+            const listId = container.closest(".task-list").id;
 
             const board = boardData.boards.find(
                 board => board.id === draggedTask.boardId
@@ -155,13 +219,9 @@ function renderTasks() {
             saveTasks();
             renderTasks();
         });
-
-        board.lists[listId].forEach(taskData => {
-            createTaskElement(taskData, container, listId, board.id);
-        });
     });
 }
 
-
 loadTasks();
+setupDropZones();
 renderTasks();
