@@ -1,0 +1,38 @@
+
+<!DOCTYPE html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow - Project Manager</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="navbar">
+        <h1>TaskFlow</h1>
+        <button id="add-board">+ Add Board</button>
+    </header>
+
+    <main class="board">
+        <section class="task-list" id="todo">
+            <h2>To Do</h2>
+            <div class="task-container"></div>
+            <button class="add-task">+ Add Task</button>
+        </section>
+
+        <section class="task-list" id="progress">
+            <h2>In Progress</h2>
+            <div class="task-container"></div>
+            <button class="add-task">+ Add Task</button>
+        </section>
+
+        <section class="task-list" id="done">
+            <h2>Completed</h2>
+            <div class="task-container"></div>
+            <button class="add-task">+ Add Task</button>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
